@@ -1,0 +1,151 @@
+name: Build translated QUI
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: Optional autobrr/qui tag (empty uses its latest stable release)
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      upstream_ref: ${{ steps.resolve.outputs.upstream_ref }}
+      skip: ${{ steps.resolve.outputs.skip }}
+    steps:
+      - name: Resolve upstream release and avoid duplicate builds
+        id: resolve
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const requested = (context.payload.inputs?.upstream_ref || "").trim();
+            let upstreamRef = requested;
+            if (!upstreamRef) {
+              const {data: release} = await github.rest.repos.getLatestRelease({
+                owner: "autobrr",
+                repo: "qui",
+              });
+              upstreamRef = release.tag_name;
+            }
+
+            const translatedTag = `qui-ru-${upstreamRef}`;
+            let exists = false;
+            try {
+              await github.rest.repos.getReleaseByTag({
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                tag: translatedTag,
+              });
+              exists = true;
+            } catch (error) {
+              if (error.status !== 404) throw error;
+            }
+
+            core.setOutput("upstream_ref", upstreamRef);
+            core.setOutput("skip", String(exists));
+            core.info(exists
+              ? `Release ${translatedTag} already exists; skipping.`
+              : `Building QUI ${upstreamRef}.`);
+
+  build:
+    needs: resolve
+    if: needs.resolve.outputs.skip != 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout translation
+        uses: actions/checkout@v4
+        with:
+          path: translation
+
+      - name: Checkout QUI
+        uses: actions/checkout@v4
+        with:
+          repository: autobrr/qui
+          ref: ${{ needs.resolve.outputs.upstream_ref }}
+          path: upstream
+
+      - name: Get official qBittorrent Russian terminology
+        run: |
+          curl --fail --location --silent --show-error \
+            https://raw.githubusercontent.com/qbittorrent/qBittorrent/master/src/lang/qbittorrent_ru.ts \
+            --output qbittorrent_ru.ts
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: upstream/go.mod
+          cache-dependency-path: upstream/go.sum
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: upstream/web/pnpm-lock.yaml
+
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.23.0
+          run_install: false
+
+      - name: Sync, register, and validate Russian locale
+        run: |
+          python3 translation/scripts/sync-locales.py upstream --qbt-locale qbittorrent_ru.ts
+          python3 translation/scripts/register-locale.py upstream
+          python3 translation/scripts/validate-locales.py upstream
+
+      - name: Build web interface
+        working-directory: upstream/web
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm build
+          pnpm check:i18n
+
+      - name: Build Linux binaries
+        working-directory: upstream
+        env:
+          UPSTREAM_REF: ${{ needs.resolve.outputs.upstream_ref }}
+        run: |
+          set -euo pipefail
+          rm -rf internal/web/dist
+          cp -R web/dist internal/web/dist
+          mkdir -p ../translation/dist
+          VERSION_STR="$(git describe --tags --always --dirty 2>/dev/null || echo "$UPSTREAM_REF")"
+          COMMIT_STR="$(git rev-parse HEAD 2>/dev/null || echo unknown)"
+          DATE_STR="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+          LDFLAGS="-s -w -X github.com/autobrr/qui/internal/buildinfo.Version=${VERSION_STR} -X github.com/autobrr/qui/internal/buildinfo.Commit=${COMMIT_STR} -X github.com/autobrr/qui/internal/buildinfo.Date=${DATE_STR}"
+          for target in arm64 armv7 x86_64; do
+            case "$target" in
+              arm64) GOARCH=arm64; export GOARCH; unset GOARM ;;
+              armv7) GOARCH=arm; GOARM=7; export GOARCH GOARM ;;
+              x86_64) GOARCH=amd64; export GOARCH; unset GOARM ;;
+            esac
+            GOOS=linux go build -trimpath -ldflags "$LDFLAGS" -o "../translation/dist/qui.new" ./cmd/qui
+            mv ../translation/dist/qui.new ../translation/dist/qui
+            tar -C ../translation/dist -czf "../translation/dist/qui_linux_${target}.tar.gz" qui
+          done
+          cd ../translation/dist
+          sha256sum qui_linux_*.tar.gz > checksums.txt
+
+      - name: Publish translated release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: qui-ru-${{ needs.resolve.outputs.upstream_ref }}
+          name: QUI Russian ${{ needs.resolve.outputs.upstream_ref }}
+          make_latest: true
+          files: |
+            translation/dist/qui_linux_*.tar.gz
+            translation/dist/checksums.txt
+          body: |
+            Russian-language QUI binaries built from autobrr/qui `${{ needs.resolve.outputs.upstream_ref }}`.
+
+            ARM64, ARMv7, and x86_64 builds. Exact matching terms use the official qBittorrent Russian localization. New QUI strings without an existing translation remain in English until translated.

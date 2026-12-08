@@ -1,0 +1,238 @@
+{
+  "indexerSheet": {
+    "backend": {
+      "prowlarr": "Prowlarr",
+      "native": "Встроенный",
+      "jackett": "Jackett"
+    }
+  },
+  "instanceSelector": {
+    "offline": "Не в сети"
+  },
+  "picker": {
+    "indexersTitle": "Индексаторы для поиска",
+    "filter": "Фильтр",
+    "all": "Все",
+    "none": "Ни одного",
+    "done": "Готово",
+    "noMatch": "Ничего не соответствует фильтру"
+  },
+  "form": {
+    "indexers": "Индексаторы",
+    "indexerCount": "{{selected}}/{{total}}",
+    "removeParam": "Убрать {{label}}",
+    "clearFields": "Очистить поля",
+    "clearQuery": "Очистить запрос",
+    "recentSearches": "Недавние поиски",
+    "noIndexersTitle": "Пока нет индексаторов",
+    "noIndexersBody": "Добавьте индексатор, чтобы искать по нему с этой страницы.",
+    "noIndexersAction": "Добавить индексаторы",
+    "indexersFailed": "Не удалось загрузить индексаторы",
+    "allOffTitle_one": "Ваш индексатор выключен",
+    "allOffTitle_few": "Все {{count}} индексатора выключены",
+    "allOffTitle_many": "Все {{count}} индексаторов выключены",
+    "allOffTitle_other": "Все {{count}} индексатора выключены",
+    "allOffBody": "Включите индексатор, чтобы искать по нему с этой страницы.",
+    "allOffAction": "Управление индексаторами в Настройках"
+  },
+  "searchForm": {
+    "advanced": "Расширенный",
+    "searching": "Поиск...",
+    "search": "Искать",
+    "advancedNote": "ID и числа делают поиск точным на индексаторах, которые их поддерживают.",
+    "searchType": "Тип поиска",
+    "searchQuery": "Поисковый запрос"
+  },
+  "searchTypes": {
+    "movies": {
+      "label": "Фильмы",
+      "placeholder": "например: «Пример Фильм 2024», «Другой Фильм 1999», «tt1234567»"
+    },
+    "tv": {
+      "label": "Сериалы",
+      "placeholder": "например: «Пример Сериал S01E01», «tvdb 123456», «Вымышленный сериал S02»"
+    },
+    "music": {
+      "label": "Музыка",
+      "placeholder": "например: «Исполнитель – Альбом», «Группа – Дебютный EP»"
+    },
+    "books": {
+      "label": "Книги и комиксы",
+      "placeholder": "например: «Название книги», «Серия Книга 1»"
+    },
+    "apps": {
+      "label": "Программы и игры",
+      "placeholder": "например: «Образец ОС ISO», «Пример Программы 2025»"
+    },
+    "xxx": {
+      "label": "Для взрослых",
+      "placeholder": "Введите точное название релиза"
+    }
+  },
+  "advanced": {
+    "imdbId": {
+      "label": "IMDb ID",
+      "placeholder": "tt1234567"
+    },
+    "tvdbId": {
+      "label": "TVDb ID",
+      "placeholder": "12345"
+    },
+    "year": {
+      "label": "Год",
+      "placeholder": "2024"
+    },
+    "season": {
+      "label": "Сезон",
+      "placeholder": "1"
+    },
+    "episode": {
+      "label": "Эпизод",
+      "placeholder": "2"
+    },
+    "artist": {
+      "label": "Исполнитель",
+      "placeholder": "Nine Inch Nails"
+    },
+    "album": {
+      "label": "Альбом",
+      "placeholder": "The Fragile"
+    },
+    "limit": {
+      "label": "Лимит",
+      "placeholder": "100"
+    },
+    "offset": {
+      "label": "Смещение",
+      "placeholder": "0"
+    },
+    "paging": "Постранично"
+  },
+  "results": {
+    "count_one": "{{count}} результат",
+    "count_few": "{{count}} результата",
+    "count_many": "{{count}} результатов",
+    "count_other": "{{count}} результата",
+    "filteredCount_one": "{{shown}} из {{count}} результата",
+    "filteredCount_few": "{{shown}} из {{count}} результатов",
+    "filteredCount_many": "{{shown}} из {{count}} результатов",
+    "filteredCount_other": "{{shown}} из {{count}} результата",
+    "searching_one": "Поиск в {{count}} индексаторе...",
+    "searching_few": "Поиск в {{count}} индексаторах...",
+    "searching_many": "Поиск в {{count}} индексаторах...",
+    "searching_other": "Поиск в {{count}} индексатора...",
+    "filterPlaceholder": "Фильтр результатов...",
+    "clearFilters": "Очистить фильтры",
+    "noMatches": "Ни один результат не соответствует фильтрам.",
+    "cachedSummary": "Кэшировано {{cached}} · Истекает {{expires}}",
+    "cachedAgo": "Кэшировано · {{age}}",
+    "live": "Напрямую",
+    "partial": "Неполные",
+    "partialHint": "Некоторые индексаторы не ответили. Обновите, чтобы опросить их снова.",
+    "refresh": "Обновить",
+    "refreshFromIndexers": "Обновить из индексаторов",
+    "showMore": "Показать больше",
+    "shownOf": "Показано {{shown}} из {{total}}",
+    "categoryFallback": "Категория {{id}}",
+    "noResults": "Ничего не найдено",
+    "noResultsFor": "Ничего не найдено по запросу «{{query}}»",
+    "noResultsHint": "Проверьте написание, выберите другой тип поиска или ищите в большем количестве индексаторов.",
+    "searchAllIndexers": "Искать во всех индексаторах",
+    "failed": "Поиск не удался",
+    "retry": "Повторить",
+    "idleTitle": "Поиск по индексаторам",
+    "idleHint": "Введите название, IMDb ID (например, tt1234567) или TVDb ID (например, tvdb 123456).",
+    "free": "Бесплатно",
+    "progress_one": "Ответил {{answered}} из {{count}} индексатора",
+    "progress_few": "Ответили {{answered}} из {{count}} индексаторов",
+    "progress_many": "Ответили {{answered}} из {{count}} индексаторов",
+    "progress_other": "Ответили {{answered}} из {{count}} индексаторов",
+    "waitingOn": "Ожидание",
+    "waitingMore": "+{{count}} ещё",
+    "waitQueued": "в очереди",
+    "waitRateLimited": "лимит запросов, осталось {{time}}",
+    "partialNamed_one": "{{count}} индексатор не ответил:",
+    "partialNamed_few": "{{count}} индексатора не ответили:",
+    "partialNamed_many": "{{count}} индексаторов не ответили:",
+    "partialNamed_other": "{{count}} индексатора не ответили:",
+    "retryMissing_one": "Опросить снова",
+    "retryMissing_few": "Опросить эти {{count}} снова",
+    "retryMissing_many": "Опросить эти {{count}} снова",
+    "retryMissing_other": "Опросить эти {{count}} снова",
+    "refreshCooldownIn": "Обновить снова можно через {{seconds}} с",
+    "retryMissingShort": "Опросить снова"
+  },
+  "facets": {
+    "collection": "Сервис",
+    "normal": "Обычный"
+  },
+  "sort": {
+    "label": "Сортировка",
+    "seeders": "Больше всего сидов",
+    "newest": "Сначала новые",
+    "oldest": "Сначала старые",
+    "largest": "Сначала большие",
+    "smallest": "Сначала маленькие",
+    "title": "Название A–Z",
+    "indexer": "Индексатор A–Z"
+  },
+  "columns": {
+    "age": "Возраст"
+  },
+  "row": {
+    "add": "Добавить",
+    "addTo": "Добавить в",
+    "more": "Другие действия",
+    "openIndexer": "Открыть на индексаторе",
+    "copyTitle": "Копировать название",
+    "discount": "{{percent}}%",
+    "upload": "{{factor}}× отдача",
+    "addedTo": "Добавлено в {{name}}"
+  },
+  "bulk": {
+    "label": "Выбранные результаты",
+    "selected_one": "Выбрано: {{count}}",
+    "selected_few": "Выбрано: {{count}}",
+    "selected_many": "Выбрано: {{count}}",
+    "selected_other": "Выбрано: {{count}}",
+    "selectShown": "Выбрать все показанные",
+    "addCount_one": "Добавить {{count}}",
+    "addCount_few": "Добавить {{count}}",
+    "addCount_many": "Добавить {{count}}",
+    "addCount_other": "Добавить {{count}}",
+    "addCountTo_one": "Добавить {{count}} в {{name}}",
+    "addCountTo_few": "Добавить {{count}} в {{name}}",
+    "addCountTo_many": "Добавить {{count}} в {{name}}",
+    "addCountTo_other": "Добавить {{count}} в {{name}}"
+  },
+  "historyMeta": "{{type}} · {{count}} результатов · {{timestamp}}",
+  "table": {
+    "title": "Название",
+    "indexer": "Индексатор",
+    "size": "Размер",
+    "seeders": "Сиды",
+    "leechers": "Личи",
+    "category": "Категория",
+    "source": "Источник",
+    "group": "Группа",
+    "freeleech": "Freeleech",
+    "actions": "Действия",
+    "downloadTorrent": "Скачать .torrent"
+  },
+  "refreshDialog": {
+    "title": "Обойти кэш?",
+    "description": "Запрос будет отправлен напрямую каждому выбранному индексатору. Используйте умеренно, чтобы не превысить лимиты запросов. Повторное обновление станет доступно после небольшой паузы.",
+    "refreshNow": "Обновить сейчас"
+  },
+  "cache": {
+    "cacheAndLive": "Кэш + напрямую"
+  },
+  "card": {
+    "addToNamed": "Добавить в {{name}}"
+  },
+  "toast": {
+    "noDownloadUrl": "Для этого результата нет URL скачивания",
+    "invalidProtocol": "Недопустимый протокол URL",
+    "invalidUrl": "Неверный формат URL"
+  }
+}
