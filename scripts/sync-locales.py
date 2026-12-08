@@ -65,10 +65,28 @@ def translate_tree(
 ):
     if isinstance(source, dict):
         previous = previous if isinstance(previous, dict) else {}
-        return {
+        translated = {
             key: translate_tree(value, previous.get(key), terms, counts)
             for key, value in source.items()
         }
+        for key, value in source.items():
+            if not key.endswith("_other") or not isinstance(value, str):
+                continue
+            base = key[: -len("_other")]
+            if f"{base}_one" not in source:
+                continue
+            for category in ("few", "many"):
+                plural_key = f"{base}_{category}"
+                if plural_key in translated:
+                    continue
+                old_translation = previous.get(plural_key)
+                translated[plural_key] = (
+                    old_translation
+                    if isinstance(old_translation, str)
+                    and same_markup(value, old_translation)
+                    else translated[key]
+                )
+        return translated
     if isinstance(source, list):
         previous = previous if isinstance(previous, list) else []
         return [

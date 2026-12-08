@@ -53,11 +53,40 @@ def main() -> None:
         translated = russian[filename]
         missing = set(source) - set(translated)
         extra = set(translated) - set(source)
+        extra_plural = {}
+        for key in extra.copy():
+            match = re.fullmatch(r"(.+)_(few|many)", key)
+            if match and f"{match.group(1)}_other" in source:
+                extra_plural[key] = f"{match.group(1)}_other"
+                extra.remove(key)
         if missing or extra:
             errors.append(f"{filename}: missing={len(missing)}, extra={len(extra)}")
-        for key in set(source) & set(translated):
-            source_value = source[key]
-            translated_value = translated[key]
+
+        plural_bases = {
+            key[: -len("_one")]
+            for key in source
+            if key.endswith("_one") and f"{key[: -len('_one')]}_other" in source
+        }
+        missing_forms = [
+            f"{base}_{category}"
+            for base in plural_bases
+            for category in ("few", "many")
+            if f"{base}_{category}" not in translated
+        ]
+        if missing_forms:
+            errors.append(
+                f"{filename}: missing Russian plural forms={sorted(missing_forms)}"
+            )
+
+        pairs = [
+            (key, source[key], translated[key])
+            for key in set(source) & set(translated)
+        ]
+        pairs.extend(
+            (key, source[reference], translated[key])
+            for key, reference in extra_plural.items()
+        )
+        for key, source_value, translated_value in pairs:
             if not isinstance(source_value, str) or not isinstance(translated_value, str):
                 continue
             if sorted(PLACEHOLDER.findall(source_value)) != sorted(PLACEHOLDER.findall(translated_value)):
