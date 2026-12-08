@@ -45,6 +45,21 @@ def register_locale(source_dir: Path) -> None:
             )
             coverage_path.write_text(coverage, encoding="utf-8")
 
+    coverage_test_path = source_dir / "web" / "scripts" / "check-locale-coverage.test.mjs"
+    if coverage_test_path.is_file():
+        coverage_test = coverage_test_path.read_text(encoding="utf-8")
+        locales = re.search(r"(const allLocales\s*=\s*\[)([^\]]*)(\])", coverage_test)
+        if locales and not re.search(r"""['"]ru['"]""", locales.group(2)):
+            coverage_test = (
+                coverage_test[: locales.start()]
+                + locales.group(1)
+                + locales.group(2).rstrip()
+                + ', "ru"'
+                + locales.group(3)
+                + coverage_test[locales.end() :]
+            )
+            coverage_test_path.write_text(coverage_test, encoding="utf-8")
+
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
